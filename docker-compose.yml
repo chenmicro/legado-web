@@ -22,7 +22,7 @@ services:
       - legado-network
 
   # 浏览器（可选，默认不启动）：只有用到 webView:true 的书源，或在“系统设置”中开启了“使用远程浏览器”时才需要。
-  # 下面两个浏览器选一个取消注释，启动后在后台“系统设置”的“浏览器调试地址”中填写 http://browser:9222。
+  # 下面三个浏览器选一个取消注释，启动后在后台“系统设置”的“浏览器调试地址”中填写 http://browser:9222。
   # 每次打开网页都在新的浏览器上下文（相当于无痕窗口）中进行，用完销毁，不会在浏览器里留下数据。
   # 调试端口没有密码，不要映射到公网。
   #
@@ -47,6 +47,37 @@ services:
   #   restart: unless-stopped
   #   networks:
   #     - legado-network
+  #
+  # 3. 完整的 Google Chrome：免费，不是无界面模式，比 headless-shell 更容易通过 Cloudflare 验证，占用内存更多。
+  #    用的是 selenium 镜像里的 Chrome 和虚拟屏幕，不启动 Selenium。两个服务都要取消注释：
+  #    Chrome 只在自己容器内监听调试端口，由 browser（socat）转发。Chrome 自己的沙箱需要 SYS_ADMIN 权限
+  # browser:
+  #   image: alpine/socat
+  #   container_name: browser
+  #   command: TCP-LISTEN:9222,fork,reuseaddr TCP:127.0.0.1:9223
+  #   restart: unless-stopped
+  #   networks:
+  #     - legado-network
+  # chrome:
+  #   image: selenium/standalone-chrome:159.0-20261212
+  #   network_mode: service:browser
+  #   init: true
+  #   cap_add: [SYS_ADMIN]
+  #   shm_size: 1g
+  #   tmpfs: ["/profile:mode=1777"]
+  #   entrypoint: [xvfb-run, -a, -s, "-screen 0 1920x1080x24", /opt/google/chrome/chrome]
+  #   command:
+  #     - --remote-debugging-port=9223
+  #     - --user-data-dir=/profile/chrome
+  #     - --no-first-run
+  #     - --no-default-browser-check
+  #     - --password-store=basic
+  #     - --disable-backgrounding-occluded-windows
+  #     - --disable-renderer-backgrounding
+  #     - --window-size=1280,900
+  #     - --lang=zh-CN
+  #     - about:blank
+  #   restart: unless-stopped
 
   # postgres:
   #   image: postgres:17-alpine

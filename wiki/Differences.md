@@ -6,7 +6,7 @@
 
 `webView:true`、`java.webView()`、资源嗅探需要一个真正的浏览器。服务本身不带浏览器，请管理员在“系统设置 → 浏览器调试地址”里填写一个浏览器的调试地址（Chrome DevTools Protocol），没有配置时这些功能会报错。
 
-- **Docker**：取消 `docker-compose.yml` 中 `browser` 服务的注释并启动，填 `http://browser:9222`。默认使用免费的 `chromedp/headless-shell`；遇到 Cloudflare 等人机验证过不去时，可以换成注释里的 CloakBrowser（需要申请免费 key）。
+- **Docker**：取消 `docker-compose.yml` 中 `browser` 服务的注释并启动，填 `http://browser:9222`。默认使用免费的 `chromedp/headless-shell`；遇到 Cloudflare 等人机验证过不去时，可以换成注释里的完整 Google Chrome或 CloakBrowser（需要申请免费 key）。
 - **本地开发**：用 `chrome --remote-debugging-port=9222 --user-data-dir=<临时目录>` 启动浏览器，填 `http://127.0.0.1:9222`。
 
 ## 打开网页和验证码
