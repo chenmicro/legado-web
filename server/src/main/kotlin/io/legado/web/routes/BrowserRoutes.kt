@@ -19,6 +19,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.legado.web.webview.RemoteSession
+import io.legado.web.webview.isMobileUserAgent
 import io.legado.app.utils.GSON
 import io.legado.app.utils.ignoreErrors
 import kotlinx.coroutines.coroutineScope
@@ -42,7 +43,7 @@ fun Route.browserRoutes(bridge: BrowserBridge) {
         sse("/api/events") {
             val uid = call.user.id
             val client = call.request.queryParameters["client"]?.takeIf { it.length in 8..64 }
-            val ch = bridge.register(uid, client)
+            val ch = bridge.register(uid, client, isMobileUserAgent(call.request.headers["User-Agent"]))
             val progress = ProgressEvents.subscribe(uid, client)
             heartbeat { period = 25.seconds }
             // 两种消息从两个协程发出，写入同一个连接时排队

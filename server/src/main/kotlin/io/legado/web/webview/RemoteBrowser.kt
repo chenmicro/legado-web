@@ -172,6 +172,8 @@ class RemoteBrowserManager(
         val cookie: String? = null,
         /** 书源地址：网页只能在书源和打开的网页所在的网站（含子域名）内跳转，见 [SiteScope] */
         val sourceUrl: String? = null,
+        /** 用户在手机上操作 */
+        val mobile: Boolean = false,
     )
 
     suspend fun open(req: OpenRequest): RemoteSession {
@@ -252,6 +254,10 @@ private const val APP_LINK_JS = """(() => {
   });
 })();"""
 
+/** 是不是手机的 User-Agent */
+internal fun isMobileUserAgent(ua: String?): Boolean =
+    ua != null && Regex("Mobile|Android|iPhone|iPad|iPod|Windows Phone", RegexOption.IGNORE_CASE).containsMatchIn(ua)
+
 /** 一个打开的远程网页 */
 class RemoteSession internal constructor(
     private val conn: CdpWebViewProvider.CdpConnection,
@@ -286,10 +292,11 @@ class RemoteSession internal constructor(
 
     /**
      * 电脑版：视口按电脑屏幕的宽度（[DESKTOP_WIDTH]）排版、关闭手机模式和触摸模拟，画面按比例缩小显示。
+     * 打开时按用户的设备决定：手机上用手机版，电脑上用电脑版。
      * 只有电脑版的网页（没有适配手机）在手机视口里会被截断或缩得很小，点不到；识别到时自动切换
      */
     @Volatile
-    var desktop = false
+    var desktop = !req.mobile
         private set
 
     /** 用户手动切换过：不再自动切换 */

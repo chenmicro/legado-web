@@ -122,7 +122,7 @@ class BrowserBridge : SourceVerificationHelp.Handler {
         val remoteChosen: CompletableFuture<Unit> = CompletableFuture(),
     )
 
-    private class Listener(val clientId: String?, val channel: Channel<String>)
+    private class Listener(val clientId: String?, val channel: Channel<String>, val mobile: Boolean)
 
     private val listeners = ConcurrentHashMap<Long, MutableSet<Listener>>()
     private val pending = ConcurrentHashMap<String, Pending>()
@@ -273,9 +273,9 @@ class BrowserBridge : SourceVerificationHelp.Handler {
 
     // ---------------- SSE 连接 ----------------
 
-    fun register(userId: Long, clientId: String?): Channel<String> {
+    fun register(userId: Long, clientId: String?, mobile: Boolean = false): Channel<String> {
         val ch = Channel<String>(Channel.BUFFERED)
-        listeners.computeIfAbsent(userId) { ConcurrentHashMap.newKeySet() }.add(Listener(clientId, ch))
+        listeners.computeIfAbsent(userId) { ConcurrentHashMap.newKeySet() }.add(Listener(clientId, ch, mobile))
         offlineSince.remove(userId)
         // 新打开的页面也能看到正在等待的请求
         pending.values.filter { it.userId == userId }.forEach { ch.trySend(GSON.toJson(it.event)) }
@@ -345,6 +345,7 @@ class BrowserBridge : SourceVerificationHelp.Handler {
                 headers = io.legado.app.help.http.webPageHeaders(analyzeUrl.headerMap),
                 cookie = BrowserCookies.forPage(EngineContext.currentUserId, pageUrl, CookieStore.getCookie(pageUrl)),
                 sourceUrl = source.getKey(),
+                mobile = listeners[EngineContext.currentUserId]?.any { it.mobile && it.clientId == EngineContext.current?.clientId } == true,
             )
         } catch (e: Exception) {
             logger.warn("无法解析网址 {}，改用前端显示: {}", url, e.message)
