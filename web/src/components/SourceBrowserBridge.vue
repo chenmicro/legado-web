@@ -14,6 +14,7 @@
 import { computed, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import { NButton, NDrawer, NDrawerContent, NInput, NModal, NSpace, useMessage } from 'naive-ui'
 import { http, getClientId, getToken, proxyImage } from '@/api/http'
+import { sourceApi } from '@/api'
 import CookieHelp from '@/components/CookieHelp.vue'
 import { copyText } from '@/utils/media'
 import { dragSheet } from '@/utils/sheetDrag'
@@ -453,6 +454,29 @@ function cancel() {
   submit({ cancel: true })
 }
 
+/** 停用书源并取消：网站的验证通不过时，以后不再使用这个书源（可以在书源管理中重新启用） */
+const disabling = ref(false)
+async function disableSource() {
+  const ev = current.value
+  if (!ev) return
+  disabling.value = true
+  try {
+    const ids = (await sourceApi.list()).filter((s) => s.bookSourceUrl === ev.sourceUrl).map((s) => s.id)
+    if (ids.length) {
+      await sourceApi.batch(ids, 'disable')
+      message.success(t('已停用书源：{0}', [ev.sourceName]))
+    } else {
+      // 正在调试、还没保存的书源
+      message.info(t('这个书源没有保存，只跳过这次验证'))
+    }
+    if (current.value?.token === ev.token) await submit({ cancel: true })
+  } catch (e: any) {
+    message.error(e.message)
+  } finally {
+    disabling.value = false
+  }
+}
+
 
 
 // ---------------- 底部弹窗网页（java.showBrowser：段评、本章说等） ----------------
@@ -624,7 +648,8 @@ const captchaSrc = computed(() =>
 
     <template #footer>
       <n-space justify="end">
-        <n-button :disabled="submitting" @click="cancel">{{ t('取消') }}</n-button>
+        <n-button type="error" quaternary :disabled="submitting" :loading="disabling" @click="disableSource">{{ t('停用书源') }}</n-button>
+        <n-button :disabled="submitting || disabling" @click="cancel">{{ t('取消') }}</n-button>
         <n-button :type="notOpenedYet ? 'default' : 'primary'" :disabled="switching" :loading="submitting" @click="finish">{{ t('完成') }}</n-button>
       </n-space>
     </template>

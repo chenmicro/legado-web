@@ -1280,5 +1280,8 @@
   "简体转繁体": "Simplified → Traditional",
   "访问验证已过期": "Access sign-in expired",
   "需要重新登录访问验证才能连接服务器。登录会重新加载页面，请先保存未保存的内容。": "Sign in to the access check again to reach the server. This reloads the page, so save any unsaved changes first.",
-  "去登录": "Sign in"
+  "去登录": "Sign in",
+  "停用书源": "Disable source",
+  "已停用书源：{0}": "Source disabled: {0}",
+  "这个书源没有保存，只跳过这次验证": "This source is not saved; only this check was skipped"
 }
